@@ -15,6 +15,7 @@ import {
   checkSuiteRunsQuery,
   descendantPullRequests,
   extractCreatedPullRequests,
+  isListed,
   isSettled,
   refreshInterval,
   sameNotes,
@@ -76,7 +77,7 @@ type SessionCache = {
   descendantRefs: Map<string, DescendantRefs>
   descendantsPromise?: Promise<PullRequestRef[]>
   prs: PullRequest[]
-  /** Merged and closed PRs by URL, never fetched again. The panel's refresh clears it. */
+  /** Merged PRs by URL, never fetched again. The panel's refresh clears it. */
   settled: Map<string, PullRequest>
   fetchedAt: number
   refsKey: string
@@ -234,7 +235,7 @@ function mergePullRequests(
       if (!result) return existing
       return existing && samePullRequest(existing, result) ? existing : result
     })
-    .filter((result): result is PullRequest => result !== undefined && result.state !== "CLOSED")
+    .filter((result): result is PullRequest => result !== undefined && isListed(result))
 }
 
 function PullRequestRow(props: {
