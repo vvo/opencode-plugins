@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { ACTIVE_REFRESH_MS, IDLE_REFRESH_MS, NOTE_MAX_AGE_MS, checkSuiteIdsNeedingRuns, cleanNote, mergeNotes, parseNotes, sameNotes, checkSuiteRunsQuery, descendantPullRequests, extractCreatedPullRequests, isSettled, refreshInterval, extractPullRequests, fitPullRequestLabel, groupPullRequests, marquee, predatesSession, pullRequestChecksIndicator, pullRequestCommentsLabel, pullRequestFromNode, pullRequestFromRest, pullRequestLabel, pullRequestStatus, pullRequestStatusLabel, pullRequestsQuery, checksState, chromiumCustomData, pullRequestsClipboard, sortPullRequests, summarizeChecks, truncate, uniquePullRequests } from "../dist/prs.js"
+import { ACTIVE_REFRESH_MS, IDLE_REFRESH_MS, NOTE_MAX_AGE_MS, checkSuiteIdsNeedingRuns, cleanNote, mergeNotes, parseNotes, sameNotes, checkSuiteRunsQuery, descendantPullRequests, extractCreatedPullRequests, isListed, isSettled, refreshInterval, extractPullRequests, fitPullRequestLabel, groupPullRequests, marquee, predatesSession, pullRequestChecksIndicator, pullRequestCommentsLabel, pullRequestFromNode, pullRequestFromRest, pullRequestLabel, pullRequestStatus, pullRequestStatusLabel, pullRequestsQuery, checksState, chromiumCustomData, pullRequestsClipboard, sortPullRequests, summarizeChecks, truncate, uniquePullRequests } from "../dist/prs.js"
 
 test("extracts and normalizes GitHub pull request links", () => {
   assert.deepEqual(extractPullRequests("See https://github.com/vvo/opencode-plugins/pull/12/files"), [{
@@ -179,12 +179,25 @@ test("polls fast only while something is about to change", () => {
   assert.equal(refreshInterval([{ ...idle, mergeStateStatus: "UNKNOWN" }], now), ACTIVE_REFRESH_MS)
   assert.equal(refreshInterval([{ ...idle, createdAt: "2026-10-09T11:58:00Z" }], now), ACTIVE_REFRESH_MS)
   assert.equal(refreshInterval([{ ...idle, state: "MERGED", checks: "pending" }], now), IDLE_REFRESH_MS)
+  assert.equal(refreshInterval([{ ...idle, state: "CLOSED", checks: "pending", createdAt: "2026-10-09T11:58:00Z" }], now), IDLE_REFRESH_MS)
 })
 
-test("settles merged and closed pull requests", () => {
+test("settles merged pull requests only", () => {
   assert.equal(isSettled({ state: "OPEN" }), false)
   assert.equal(isSettled({ state: "MERGED" }), true)
-  assert.equal(isSettled({ state: "CLOSED" }), true)
+  assert.equal(isSettled({ state: "CLOSED" }), false)
+})
+
+test("lists a closed pull request again once it is reopened", () => {
+  const settled = new Map()
+  const fetchOnce = (pr) => {
+    if (settled.has(pr.url)) return settled.get(pr.url)
+    if (isSettled(pr)) settled.set(pr.url, pr)
+    return pr
+  }
+  const url = "https://github.com/acme/app/pull/1"
+  assert.equal(isListed(fetchOnce({ url, state: "CLOSED" })), false)
+  assert.equal(isListed(fetchOnce({ url, state: "OPEN" })), true)
 })
 
 test("builds a pull request from the REST API and keeps cached review data", () => {

@@ -220,9 +220,14 @@ export function refreshInterval(prs: Pick<PullRequest, "state" | "checks" | "mer
   return active ? ACTIVE_REFRESH_MS : IDLE_REFRESH_MS
 }
 
-/** Merged and closed PRs never change again, so they are fetched once. */
+/** Merged PRs never change again, so they are fetched once. A closed PR can be reopened, so it keeps being fetched. */
 export function isSettled(pr: Pick<PullRequest, "state">): boolean {
-  return pr.state !== "OPEN"
+  return pr.state === "MERGED"
+}
+
+/** Closed PRs stay hidden until they are reopened. */
+export function isListed(pr: Pick<PullRequest, "state">): boolean {
+  return pr.state !== "CLOSED"
 }
 
 export type ChecksIndicator = "✓" | "×" | "◌"
