@@ -16,7 +16,7 @@ Shows what the current and previous prompt turns cost in the sidebar Context sec
 </a>
 
 ```sh
-opencode2 plugin add opencode-cost-details
+opencode plugin add opencode-cost-details
 ```
 
 ### [opencode-prs](packages/prs)
@@ -31,7 +31,7 @@ Shows GitHub pull requests opened by the current session. Every title links to G
 </a>
 
 ```sh
-opencode2 plugin add opencode-prs
+opencode plugin add opencode-prs
 ```
 
 ### [opencode-find-sessions](packages/search-sessions)
@@ -46,7 +46,7 @@ Searches every prompt and reply of every session, typos included. Open it with `
 </a>
 
 ```sh
-opencode2 plugin add opencode-find-sessions
+opencode plugin add opencode-find-sessions
 ```
 
 ### [opencode-awake](packages/awake)
@@ -54,7 +54,7 @@ opencode2 plugin add opencode-find-sessions
 Keeps your computer awake while a session works, including with the laptop lid closed on macOS and Linux.
 
 ```sh
-opencode2 plugin add opencode-awake
+opencode plugin add opencode-awake
 ```
 
 See each plugin README for OpenCode 1 installation and configuration.
